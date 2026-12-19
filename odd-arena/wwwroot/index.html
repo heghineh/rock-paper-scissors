@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151f">
+  <title>Odd Arena — Rock Paper Scissors & beyond</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="shell header-inner">
+    <a class="brand" href="/" aria-label="Odd Arena home"><span class="brand-mark" aria-hidden="true">◈</span><span>ODD<span class="brand-accent">ARENA</span></span></a>
+    <button id="settings-open" class="btn settings-btn" type="button"><span aria-hidden="true">⚙</span> Settings</button>
+  </div>
+</header>
+<main class="shell">
+  <section class="intro">
+    <div class="eyebrow"><span class="online-dot"></span> ONE PLAYER · VS COMPUTER</div>
+    <h1>Make your <em>move.</em></h1>
+    <p>Rock, Paper, Scissors — with no limit to the possibilities.</p>
+  </section>
+  <div class="layout">
+    <section class="arena-panel panel" aria-labelledby="arena-title">
+      <div class="panel-head">
+        <div><div class="section-label">THE ARENA</div><h2 id="arena-title">Choose your move</h2></div>
+        <span id="configuration-count" class="status-pill">3 moves</span>
+      </div>
+      <div class="match">
+        <div class="fighter">
+          <div class="fighter-label"><span class="player-dot"></span> YOU</div>
+          <div id="player-icon" class="fighter-icon player-icon" aria-hidden="true">?</div>
+          <div id="player-move" class="fighter-name">Waiting</div>
+        </div>
+        <div class="versus" aria-hidden="true">VS</div>
+        <div class="fighter">
+          <div class="fighter-label"><span class="computer-dot"></span> COMPUTER</div>
+          <div id="computer-icon" class="fighter-icon computer-icon" aria-hidden="true">?</div>
+          <div id="computer-move" class="fighter-name">Hidden</div>
+        </div>
+      </div>
+      <div class="result-area" aria-live="polite">
+        <div id="result" class="result neutral">Preparing round…</div>
+        <p id="result-detail">A computer move is committed before you choose.</p>
+      </div>
+      <div id="move-grid" class="move-grid" aria-label="Available moves"></div>
+      <button id="next-round" class="btn next-btn" type="button" hidden>Play again <span aria-hidden="true">↻</span></button>
+      <p id="game-error" class="error-message" role="alert" hidden></p>
+      <div class="panel-foot"><span>✦ Each move defeats half of the other moves.</span><button class="text-link" id="view-rules" type="button">View rules →</button></div>
+    </section>
+    <aside class="sidebar">
+      <section class="panel coach-panel" aria-labelledby="coach-title">
+        <div class="coach-head">
+          <div class="bot-avatar" aria-hidden="true">✧</div>
+          <div><h2 id="coach-title">Arena assistant</h2><div class="coach-subtitle"><span class="online-dot"></span> Natural-language game help</div></div>
+        </div>
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-label="Assistant messages">
+          <div class="message bot"><div class="message-label">ASSISTANT</div><p>Hey, challenger! Ask me what beats a move, who wins a matchup, or how to play your best.</p></div>
+        </div>
+        <div id="suggestions" class="suggestions" aria-label="Suggested questions"></div>
+        <form id="chat-form" class="chat-form">
+          <label class="sr-only" for="question">Ask the assistant</label>
+          <textarea id="question" rows="2" maxlength="1000" placeholder="Ask a question…" required></textarea>
+          <button id="send" class="btn send-btn" type="submit" aria-label="Send question">➤</button>
+        </form>
+        <div class="coach-note">Answers use the active game rules. If enabled, language-model requests may be sent to an external AI provider.</div>
+      </section>
+      <section class="panel fairness-panel" aria-labelledby="fair-title">
+        <div class="fair-head"><div class="shield" aria-hidden="true">⌾</div><div><h2 id="fair-title">Provably fair</h2><p>HMAC-SHA256 commitment</p></div><span id="fair-status" class="status-pill muted-pill">Waiting</span></div>
+        <div class="proof"><div class="proof-label"><span>COMMITMENT</span><button id="copy-hmac" class="text-link" type="button" disabled>Copy</button></div><code id="commitment">Preparing…</code></div>
+        <p class="fair-explanation">The computer locks in its move before yours. After playing, inspect the revealed key and verify the hash yourself.</p>
+        <details id="proof-details" hidden>
+          <summary>Inspect round proof</summary>
+          <div class="proof reveal"><div class="proof-label">REVEALED MOVE (UTF-8 MESSAGE)</div><code id="proof-message"></code></div>
+          <div class="proof reveal"><div class="proof-label"><span>SECRET KEY (HEX)</span><button id="copy-key" class="text-link" type="button">Copy</button></div><code id="proof-key"></code></div>
+          <div class="proof reveal"><div class="proof-label">RECOMPUTED HMAC</div><code id="computed-hmac"></code></div>
+          <button id="verify" class="btn verify-btn" type="button">Verify independently</button>
+          <p id="verify-result" class="verify-result" aria-live="polite"></p>
+        </details>
+      </section>
+    </aside>
+  </div>
+  <footer><span>ODD ARENA</span><span>Play freely. Verify every round.</span></footer>
+</main>
+
+<dialog id="settings-dialog" class="app-dialog" aria-labelledby="settings-title">
+  <form id="settings-form">
+    <div class="dialog-head"><div><div class="section-label">GAME CONFIGURATION</div><h2 id="settings-title">Your move set</h2></div><button type="button" class="close-btn" id="settings-close" aria-label="Close settings">×</button></div>
+    <p class="dialog-description">Choose any odd number of moves, starting at three. Drag a move by its grip to change the circular order.</p>
+    <div class="config-toolbar"><span id="draft-count" class="status-pill"></span><button id="add-moves" type="button" class="btn outline-btn">＋ Add two moves</button></div>
+    <ul id="settings-list" class="settings-list" aria-label="Editable ordered moves"></ul>
+    <div class="rule-note">Each move beats the preceding half of the other moves, wrapping around the end of the list.</div>
+    <p id="settings-error" class="error-message" role="alert"></p>
+    <div class="dialog-actions"><button id="reset-moves" type="button" class="text-link">Reset to classic</button><button id="save-moves" class="btn primary-btn" type="submit">Apply settings</button></div>
+  </form>
+</dialog>
+<dialog id="rules-dialog" class="app-dialog" aria-labelledby="rules-title">
+  <div class="dialog-head"><div><div class="section-label">THE RULEBOOK</div><h2 id="rules-title">Who beats who?</h2></div><button id="rules-close" class="close-btn" type="button" aria-label="Close rules">×</button></div>
+  <p class="dialog-description">Identical moves draw. Each move wins against the preceding half of the other moves in the settings order.</p>
+  <div class="rules-table-wrap"><table class="rules-table"><thead><tr><th scope="col">Move</th><th scope="col">Beats</th><th scope="col">Loses to</th></tr></thead><tbody id="rules-body"></tbody></table></div>
+  <div class="dialog-actions"><button id="rules-done" class="btn primary-btn" type="button">Back to arena</button></div>
+</dialog>
+<script src="/app.js" defer></script>
+</body>
+</html>
